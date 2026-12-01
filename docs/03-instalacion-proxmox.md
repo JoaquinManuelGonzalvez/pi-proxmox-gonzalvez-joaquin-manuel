@@ -107,6 +107,24 @@ Comprobación: el almacenamiento 'backups' aparece como 'active'
 
 **Riesgo**: las copias se guardan en el mismo disco que el laboratorio, por lo que un fallo de ese disco afectaría tanto a las máquinas como a sus copias.
 
+### Instalación de segundo disco virtual
+
+Se añadió un segundo disco al nodo para separar el almacenamiento de las copias del disco del sistema.
+
+| Paso | Acción | Resultado |
+|---|---|---|
+| 1 | 'lsblk' inicial y apagado ordenado de la VM | ![lsblk inicial](../evidencias/capturas-o-salidas/s03-lsblk-inicial.png) |
+| 2 | Creación del VDI 'pve-datos.vdi' (20 GiB) en VirtualBox | ![Creación del segundo disco](../evidencias/capturas-o-salidas/s03-creacion-disco.png) |
+| 3 | 'lsblk' tras arrancar: disco nuevo identificado como 'sdb' | ![Comprobación de lsblk](../evidencias/capturas-o-salidas/s03-lsblk-comprobacion.png) |
+| 4 | Creación del Directory 'copias-disco' (ext4) en *Nodo > Disks* | ![Creación del directorio](../evidencias/capturas-o-salidas/s03-creacion-directorio.png) |
+| 5 | Contenido *backup*, limitado al nodo y sin *Shared* | ![Edición del directorio](../evidencias/capturas-o-salidas/s03-edicion-directorio.png) |
+| 6 | 'lsblk -f', 'findmnt', 'df -h', 'pvesm status' | ![Comprobación del montaje](../evidencias/capturas-o-salidas/s03-comprobacion-montaje.png) |
+| 7 | Reinicio del nodo y repetición de comprobaciones | ![Segunda comprobación del montaje](../evidencias/capturas-o-salidas/s03-comprobacion-montaje.png) |
+
+![Configuración de VirtualBox con dos discos](../evidencias/capturas-o-salidas/s03-segundo-disco-virtualbox.png)
+
+**Limitación**: los dos VDI están en el mismo disco físico del anfitrión, por lo que siguen dependiendo de él. El ejercicio separa el almacenamiento dentro del nodo, pero no protege frente a la pérdida del ordenador anfitrión.
+
 ### Interfaces y red
 
 ```bash
@@ -133,7 +151,7 @@ apt update
 
 Resultado: el nodo resuelve nombres y tiene salida a Internet y 'apt update' funciona.
 
-### Accesos administrativos
+### Accesos administrativos - crear y probar un acceso limitado
 
 ```bash
 pveum user list
@@ -147,11 +165,38 @@ pve-firewall status
 |---|---|---|
 | root@pam | Administrador completo del nodo | Administración del nodo por panel y SSH |
 
+Se creó una cuenta de prueba con permisos de solo lectura sobre el nodo para comprobar cómo Proxmox aplica usuarios, roles y ámbitos. Las pruebas se hicieron desde una ventana privada del navegador, manteniendo la sesión administrativa abierta y la consola de VirtualBox disponible por si se perdía el acceso.
+
+| Elemento | Valor |
+|---|---|
+| Cuenta | 'alumno-lectura@pve' (realm Proxmox VE authentication server) |
+| Rol | 'AulaLectura', con solo el privilegio 'Sys.Audit' |
+| Ruta del permiso | '/nodes/pve-gonzalvez' |
+| Propagar | Desmarcado |
+
+**Procedimiento**
+
+1. Se creó la cuenta en *Datacenter > Permissions > Users*, sin grupos.
+2. Se inició sesión con ella sin asignar ningún rol.
+3. Se creó el rol 'AulaLectura' en *Datacenter > Permissions > Roles*.
+4. Se asignó el rol a la cuenta en la ruta del nodo, sin propagar, y se volvió a iniciar sesión.
+5. Se consultaron dos direcciones de la API desde la ventana privada: 'status' (permitida) y 'syslog?limit=1' (denegada).
+6. Se retiró la asignación del rol, manteniendo la cuenta, y se repitió la consulta de 'status'.
+
+**Comprobaciones**
+
+| Cuenta y situación | Prueba | Resultado previsto | Resultado obtenido y explicación |
+|---|---|---|---|
+| 'alumno-lectura@pve', sin ACL | Iniciar sesión | Permitido, sin acceso al estado del nodo | ![Sesión de usuario](../evidencias/capturas-o-salidas/s03-comprobacio-usuario.png) |
+| Con 'AulaLectura' en el nodo | Consultar 'status' | Permitido | ![Operación permitida](../evidencias/capturas-o-salidas/s03-operacion-permitid.png) |
+| Con 'AulaLectura' en el nodo | Consultar 'syslog' | Denegado, HTTP 403 | ![Operación denegada](../evidencias/capturas-o-salidas/s03-operacion-denegada.png) |
+| Tras retirar la asignación | Consultar 'status' | Denegado, HTTP 403 | ![Primera operación ahora denegada](../evidencias/capturas-o-salidas/s03-operacion-denegada-2.png) |
+
 - Puertos en escucha: SSH (22/TCP, servicio sshd, en IPv4 e IPv6) y panel web (8006/TCP, servicio pveproxy), confirmado con 'ss -tlnp'.
 - Firewall de Proxmox: desactivado ('pve-firewall status' indica disabled/running), sin reglas configuradas.
 - Medidas de aislamiento del laboratorio: separación del tráfico mediante bridges independientes (vmbr0 para la salida externa por NAT y vmbr1 para la red interna solo-anfitrión).
 
-### 4. Reparto de recursos
+### Reparto de recursos
 
 Recursos de la VM 'pve-gonzalvez' en VirtualBox: 3 CPU, 8192 MB de RAM y 80 GB de disco. Comprobados en el nodo con:
 
