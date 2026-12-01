@@ -72,7 +72,7 @@ commit dentro de su entrada de bitacora.
   - Recursos del nodo. Comando: 'nproc', 'free -h', 'df -h'. Resultado: 3 CPU, 7,8 GiB de RAM (1,5 GiB usados y 6,3 GiB disponibles) y raiz de 30 GB (4,2 GB usados y 24 GB libres).
   - Recursos del anfitrion. Comando: 'nproc', 'free -h'. Resultado: 8 procesadores y 15 GiB de RAM (5,0 GiB usados y 9,3 GiB disponibles).
 
-Sesion 06 - 01/12/2026
+## Sesion 06 - 01/12/2026
 
 * Objetivo: realizar la ampliacion del segundo disco virtual del nodo Proxmox.
 * Acciones realizadas:
