@@ -131,7 +131,7 @@ apt update
 
 ![Comprobación Conectividad](../evidencias/capturas-o-salidas/s03-comprobacion-conectividad.png)
 
-Resultado: el nodo resuelve nombres y tiene salida a Internet. 'apt update' mostro un error 401 con el repositorio 'enterprise', ya que no hay suscripción.
+Resultado: el nodo resuelve nombres y tiene salida a Internet y 'apt update' funciona.
 
 ### Accesos administrativos
 
