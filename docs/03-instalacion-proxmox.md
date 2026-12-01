@@ -187,8 +187,8 @@ Se creó una cuenta de prueba con permisos de solo lectura sobre el nodo para co
 
 | Cuenta y situación | Prueba | Resultado previsto | Resultado obtenido y explicación |
 |---|---|---|---|
-| 'alumno-lectura@pve', sin ACL | Iniciar sesión | Permitido, sin acceso al estado del nodo | ![Sesión de usuario](../evidencias/capturas-o-salidas/s03-comprobacio-usuario.png) |
-| Con 'AulaLectura' en el nodo | Consultar 'status' | Permitido | ![Operación permitida](../evidencias/capturas-o-salidas/s03-operacion-permitid.png) |
+| 'alumno-lectura@pve', sin ACL | Iniciar sesión | Permitido, sin acceso al estado del nodo | ![Sesión de usuario](../evidencias/capturas-o-salidas/s03-comprobacion-usuario.png) |
+| Con 'AulaLectura' en el nodo | Consultar 'status' | Permitido | ![Operación permitida](../evidencias/capturas-o-salidas/s03-operacion-permitida.png) |
 | Con 'AulaLectura' en el nodo | Consultar 'syslog' | Denegado, HTTP 403 | ![Operación denegada](../evidencias/capturas-o-salidas/s03-operacion-denegada.png) |
 | Tras retirar la asignación | Consultar 'status' | Denegado, HTTP 403 | ![Primera operación ahora denegada](../evidencias/capturas-o-salidas/s03-operacion-denegada-2.png) |
 
