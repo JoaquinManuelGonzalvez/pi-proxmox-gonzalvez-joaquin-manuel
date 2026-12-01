@@ -72,4 +72,22 @@ commit dentro de su entrada de bitacora.
   - Recursos del nodo. Comando: 'nproc', 'free -h', 'df -h'. Resultado: 3 CPU, 7,8 GiB de RAM (1,5 GiB usados y 6,3 GiB disponibles) y raiz de 30 GB (4,2 GB usados y 24 GB libres).
   - Recursos del anfitrion. Comando: 'nproc', 'free -h'. Resultado: 8 procesadores y 15 GiB de RAM (5,0 GiB usados y 9,3 GiB disponibles).
 
+Sesion 06 - 01/12/2026
+
+* Objetivo: realizar la ampliacion del segundo disco virtual del nodo Proxmox.
+* Acciones realizadas:
+  * Se guardo la salida de 'lsblk', se apago el nodo de forma ordenada y se comprobo que la VM estaba apagada en VirtualBox.
+  * Se creo el VDI 'pve-datos.vdi' (20 GiB) y se anadio a la VM en *Configuracion > Almacenamiento*, conservando el VDI de instalacion.
+  * Tras arrancar, se repitio 'lsblk' y se identifico el disco nuevo como 'sdb'.
+  * Se creo el almacenamiento en *Nodo > Disks > Directory* con el nombre 'copias-disco' y sistema de archivos ext4, y se ajusto en *Datacenter > Storage* para admitir *VZDump backup file*, limitado al nodo y sin *Shared*.
+  * Se creo la cuenta de prueba 'alumno-lectura@pve' en *Datacenter > Permissions > Users*, sin grupos, y se inicio sesion con ella desde una ventana privada sin asignarle ningun rol.
+  * Se creo el rol 'AulaLectura' con el unico privilegio 'Sys.Audit' y se asigno a la cuenta en la ruta '/nodes/pve-gonzalvez', con *Propagate* desmarcado.
+  * Se consultaron desde la ventana privada las direcciones de la API 'status' y 'syslog?limit=1' del nodo.
+  * Se retiro la asignacion del rol manteniendo la cuenta y se repitio la consulta de 'status'.
+* Decisiones y motivos:
+  * Se uso un disco adicional para separar el almacenamiento de copias del disco del sistema dentro del nodo. Los dos VDI estan en el mismo disco fisico del anfitrion, por lo que el ejercicio no protege frente a la perdida del ordenador anfitrion.
+  *  Se asigno el rol 'AulaLectura' solo en la ruta del nodo y sin propagar, para limitar el alcance al mínimo necesario y no se uso '/' como ruta.
+* Resultado:
+  * Reinicio. Esperado: el destino sigue montado y activo.
+
 [Volver al indice](../README.md)
