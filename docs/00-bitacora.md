@@ -90,4 +90,24 @@ commit dentro de su entrada de bitacora.
 * Resultado:
   * Reinicio. Esperado: el destino sigue montado y activo.
 
+## Sesion 07 - 15/12/2026
+
+* Objetivo: crear la base Linux de la plantilla (fase 5): una VM Debian 13 minima con usuario administrativo, SSH, zona horaria y agente QEMU.
+* Acciones realizadas:
+  * Se comprobo en el nodo que 'vmbr1' tiene salida a Internet por NAT ('ip_forward' y regla 'MASQUERADE' de 192.168.56.0/24 en '/etc/network/interfaces').
+  * Se creo la VM con ID 100 desde la ISO de Debian 13 netinst: 1 CPU, 1024 MiB de RAM, disco SCSI de 8 GiB en 'local-lvm' y red VirtIO en 'vmbr1'.
+  * Se instalo Debian con IP temporal 192.168.56.80/24, gateway 192.168.56.10 y DNS 8.8.8.8, hostname 'linux-base-v1', dominio '.lab', root sin contrasena y usuario administrativo 'joaquin'; una particion ext4 de 8,1 GB y swap de 503,3 MB; zona horaria Europe/Madrid.
+  * Se aplicaron las actualizaciones y se instalaron 'curl', 'vim', 'sudo', 'rsync', 'acl', 'qemu-guest-agent' y 'openssh-server'.
+  * Se activo el agente QEMU en *Options > QEMU Guest Agent* de la VM, que estaba desmarcado al crearla.
+* Decisiones y motivos:
+  * Root sin contrasena: el instalador deja a 'joaquin' en el grupo 'sudo', de modo que la administracion se hace con un usuario no root.
+  * Disco de 8 GiB, 1 CPU y 1024 MiB de RAM, sin escritorio, para ocupar poco espacio de 'local-lvm' y poder clonar sin agotar el presupuesto de recursos.
+  * IP temporal 192.168.56.80, distinta de las de 'srv-aso' (.20) y 'cli-linux' (.30); cada clon cambiara la suya.
+* Pruebas y resultados:
+  * Usuario administrativo. Esperado: 'joaquin' pertenece al grupo 'sudo'. Comando: 'id'. Resultado: aparece '27(sudo)' entre sus grupos.
+  * Zona horaria. Esperado: Europe/Madrid con el reloj sincronizado. Comando: 'timedatectl'. Resultado: zona Europe/Madrid (CET), NTP activo y reloj sincronizado.
+  * SSH. Esperado: servicio activo y acceso desde el anfitrion. Comando: 'systemctl status ssh' y 'ssh joaquin@192.168.56.80'. Resultado: 'ssh.service' en 'enabled' y 'active (running)', y acceso correcto desde el anfitrion.
+  * Agente QEMU. Esperado: servicio activo y respuesta desde el nodo. Comando: 'systemctl status qemu-guest-agent' y 'qm agent 100 ping'. Resultado: 'active (running)' y respuesta sin errores.
+
+
 [Volver al indice](../README.md)
